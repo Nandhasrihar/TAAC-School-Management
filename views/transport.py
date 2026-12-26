@@ -44,7 +44,7 @@ def due_dates(m):
     info = ops.query("SELECT bus_id, fc_due, oil_due FROM bus_info")
     soon = str(dt.date.today() + dt.timedelta(days=30))
     for col, label in (("fc_due", "F.C."), ("oil_due", "Oil change")):
-        due = info[info[col].notna() & (info[col] <= soon)].sort_values(col)
+        due = info[info[col].fillna("9999") <= soon].sort_values(col)
         if len(due):
             st.warning(f"{label} overdue or due within 30 days: " + ", ".join(f"{r.bus_id} ({r[col]})" for _, r in due.iterrows()))
     bus_editor(m, ["fc_due", "oil_last", "oil_due"])
@@ -92,13 +92,13 @@ def fuel(m):
     start, end = pick_dates(m)
     book = m.fuel[m.fuel.date.between(pd.Timestamp(start), pd.Timestamp(end))]
     mine = ops.query("SELECT bus_id, litres, km FROM fills WHERE day BETWEEN ? AND ?", (str(start), str(end)))
-    every = pd.concat([book[["bus_id", "litres_filled"]].rename(columns={"litres_filled": "litres"}), mine[["bus_id", "litres"]]])
+    every = pd.concat([book[["bus_id", "litres_filled"]].rename(columns={"litres_filled": "litres"}), mine[["bus_id", "litres"]]]).astype({"litres": float})
     st.metric("Total litres", f"{every.litres.sum():,.1f}")
     st.dataframe(every.groupby("bus_id", as_index=False).litres.sum(), hide_index=True)
     st.subheader("Fuel saving vs consuming more")
     measured = book.dropna(subset=["kmpl"])[["bus_id", "km_since_fill", "litres_filled"]]
     measured.columns = ["bus_id", "km", "litres"]
-    use = pd.concat([measured, mine[mine.km > 0]]).groupby("bus_id")[["km", "litres"]].sum()
+    use = pd.concat([measured, mine[mine.km > 0]]).astype({"km": float, "litres": float}).groupby("bus_id")[["km", "litres"]].sum()
     use = use.join(m.buses.set_index("bus_id").expected_mileage_kmpl)
     use["km_per_litre"] = use.km / use.litres
     use["vs_spec_%"] = (use.km_per_litre / use.expected_mileage_kmpl - 1) * 100
