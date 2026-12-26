@@ -80,3 +80,7 @@ Rule thresholds were chosen with the labels visible; this is **not** a measure o
 - No fuel-level sensor data yet; drops while moving are not judged.
 - GPS has 3 synthetic pings per trip and no planned route geometry.
 - No login. Add authentication before using real driver data.
+
+## Admin and transport manager
+
+Add `admin_password = "..."` to the app's Secrets (or `.streamlit/secrets.toml` locally). Log in as `admin` on the Admin page and create manager logins there. Records are stored in `data/ops.db`, which Streamlit Cloud does not keep across restarts.

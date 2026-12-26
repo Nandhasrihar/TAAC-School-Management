@@ -3,3 +3,5 @@ tests/
 .pytest_cache/
 .venv/
 *.zip
+data/ops.db
+.streamlit/secrets.toml

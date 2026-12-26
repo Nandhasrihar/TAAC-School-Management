@@ -11,15 +11,16 @@ from core.loader import DataError, load_workbook
 from core.model import apply_filters, build_model
 from ui import theme
 from ui.filters import filter_panel, settings_panel
-from views import anomaly, bus, data, drivers, executive, financial, fuel, gps, theft, vehicles
+from views import admin, anomaly, bus, data, drivers, executive, financial, fuel, gps, theft, transport, vehicles
 
-LOGO = Path(__file__).parent / "ui" / "assets" / "logo.svg"
-st.set_page_config(page_title="TAAC", page_icon=str(LOGO), layout="wide")
+LOGO = Path(__file__).parent / "ui" / "assets" / "logo.png"
+st.set_page_config(page_title="TAAC", page_icon=str(LOGO.with_name("icon.png")), layout="wide")
 
 PAGES = [  # nav label, module, url
     ("Dashboard", executive, "executive"), ("Tracking", gps, "gps"), ("Vehicles", vehicles, "vehicles"),
     ("Theft", theft, "theft"), ("Fuel", fuel, "fuel"), ("Bus case", bus, "bus"), ("Anomalies", anomaly, "anomaly"),
-    ("Drivers", drivers, "drivers"), ("Losses", financial, "financial"), ("Data", data, "data")]
+    ("Drivers", drivers, "drivers"), ("Losses", financial, "financial"), ("Data", data, "data"),
+    ("Transport", transport, "transport"), ("Admin", admin, "admin")]
 
 
 @st.cache_data(show_spinner="Loading workbook…")
@@ -36,7 +37,7 @@ def cached_model(source, settings):
 def top_bar(registry, current):
     mark = base64.b64encode(LOGO.read_bytes()).decode()
     with st.container(key="topbar", horizontal=True, gap="small"):
-        st.markdown(f"<div class='brand'><img src='data:image/svg+xml;base64,{mark}' alt=''>TAAC</div>",
+        st.markdown(f"<div class='brand'><img src='data:image/png;base64,{mark}' alt='TAAC'></div>",
                     unsafe_allow_html=True, width="content")
         for label, _, path in PAGES:
             with st.container(key=f"nav_{path}", width="content"):
@@ -87,7 +88,7 @@ def main():
     st.session_state.full_model = full
     st.session_state.tables = tables
     st.session_state.issues = issues
-    st.session_state.model = apply_filters(full, **filter_panel(full, toolbar))
+    st.session_state.model = full if active in ("transport", "admin") else apply_filters(full, **filter_panel(full, toolbar))
     try:
         nav.run()
     except Exception as exc:  # keep the shell usable if one module fails
