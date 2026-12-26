@@ -1,0 +1,15 @@
+[project]
+name = "taac"
+version = "1.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "streamlit==1.69.0",
+    "pandas==2.3.3",
+    "numpy>=1.26,<2.4",
+    "plotly>=6.0,<7",
+    "scikit-learn>=1.5,<2",
+    "openpyxl>=3.1,<4",
+]
+
+[tool.vercel]
+entrypoint = "asgi:app"
