@@ -44,7 +44,8 @@ def top_bar(registry, current):
                 st.page_link(registry[path], label=label, width="content")
     active = next(path for label, _, path in PAGES if label == current)
     st.markdown(f"<style>.st-key-nav_{active} a{{background:#1F1836!important;}}"
-                f".st-key-nav_{active} a p{{color:#fff!important;}}</style>", unsafe_allow_html=True)
+                f".st-key-nav_{active} a p{{color:#fff!important;}}"
+                f".brand img{{height:46px;width:auto;border-radius:6px;}}</style>", unsafe_allow_html=True)
     return active
 
 
